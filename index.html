@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warframe Arbitration Schedule</title>
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;background:#11151c;color:#edf1f6;--muted:#a6b3c5;--line:#324055;--panel:#1a222e}
+*{box-sizing:border-box}
+body{margin:0}
+main,footer{max-width:1200px;margin:auto;padding-inline:clamp(10px,2vw,20px)}
+header{display:flex;align-items:center;gap:.75rem;padding:clamp(10px,2vw,18px) 0 8px;border-bottom:1px solid var(--line)}
+#language{flex:none;font-size:.9rem}
+h1,h2,h3,p{margin:0}
+h1{min-width:0;font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.2}
+h2,.next-panel summary{font-size:1.05rem;font-weight:650}
+h2{margin-bottom:.35rem}
+h3{font-size:.95rem;padding:.26rem .45rem;background:var(--panel);margin-top:.45rem;border-radius:.35rem}
+.muted,footer,time,#status,#count{color:var(--muted)}
+a{color:#a6ddff}
+.settings-bar,.controls,.filters,.tier-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .65rem}
+.settings{max-width:50rem;padding:8px 0;font-size:.9rem}
+.settings-bar{gap:.35rem .65rem}
+.disclosure{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.2rem .35rem;text-align:start}
+.disclosure-icon{width:.36rem;height:.36rem;border-inline-end:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(-45deg);margin-inline:0 .12rem}
+.disclosure[aria-expanded="true"] .disclosure-icon{transform:rotate(45deg) translateY(-.08rem)}
+.disclosure[aria-expanded="true"]{border-color:var(--muted)}
+.selection-state:not([hidden]){color:#a6ddff}
+.tool-panel{margin-top:.4rem;padding:.5rem .55rem;border:1px solid var(--line);border-radius:.4rem;background:#161d27}
+.tool-panel .tier-controls{margin-bottom:.3rem}
+.schedule-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .7rem;margin-bottom:.35rem}
+.schedule-toolbar h2{margin:0}
+#alarm-count{font-size:.875rem}
+.alarm-meta{font-variant-numeric:tabular-nums}
+#alarm-pane{margin-top:0;margin-bottom:.35rem}
+.tier-controls{gap:.2rem .5rem}
+.controls label,.filters label{display:inline-flex;align-items:center;gap:.25rem;min-height:28px}
+.filters input{margin:0;accent-color:#a6ddff}
+select,button{font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:.35rem;padding:.18rem .35rem}
+summary,button,.filters label{cursor:pointer}
+.filter-panels{display:flex;flex-basis:100%;flex-wrap:wrap;align-items:flex-start;gap:.3rem 1rem;min-width:0}
+.mission-settings[open]{flex-basis:100%}
+.hours-settings[open]{flex:1 1 27rem;max-width:100%}
+.hours-panel{display:grid;gap:.4rem;max-width:27rem;margin-top:.3rem;padding:.5rem;border:1px solid var(--line);border-radius:.35rem}
+.hours-rows{display:grid;gap:.35rem;margin:0;padding:0;border:0;min-width:0}
+.hours-row{display:grid;grid-template-columns:6rem minmax(0,1fr);align-items:start;gap:.25rem}
+.hours-day{padding-top:.25rem}
+.hours-controls,.hours-range,.hours-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem}
+.hours-error{flex-basis:100%;color:#ffb3a6;font-size:.8rem}
+.hours-actions{justify-content:space-between;align-items:start}
+.hours-actions details{min-width:0;max-width:100%}
+.hours-actions .hours-rows{margin-top:.35rem}
+.hours-help{font-size:.8rem}
+@media(max-width:360px){.hours-row{grid-template-columns:5.25rem minmax(0,1fr)}}
+.mission-settings[open] .filters{margin-top:.2rem}
+.layout{display:grid;max-width:50rem;grid-template-columns:minmax(0,1fr) minmax(235px,27%);align-items:start;gap:16px}
+aside{background:var(--panel);padding:8px 10px;border-radius:.45rem}
+.next-panel[open] summary{margin-bottom:.25rem}
+.entry{display:grid;grid-template-columns:3.1rem minmax(0,1fr) minmax(0,1.75fr) 4.75rem 1.5rem;grid-template-areas:"time node details tier alarm";align-items:baseline;gap:.35rem;padding:.24rem .35rem;border-bottom:1px solid var(--line)}
+.entry time{grid-area:time}
+.entry-name{grid-area:node;min-width:0;overflow-wrap:anywhere}
+.entry-details{grid-area:details;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.35rem;min-width:0;overflow-wrap:anywhere;color:var(--muted);font-size:.875rem}
+.entry-separator{display:none}
+.entry .badge{grid-area:tier;justify-self:end}
+.entry-alarm{grid-area:alarm;display:grid;place-items:center;align-self:start;min-height:1.5rem;cursor:pointer}
+.entry-alarm input{margin:0;accent-color:#a6ddff}
+.alarm-panel{display:grid;gap:.35rem;font-size:.875rem}
+.alarm-reservations{border-top:1px solid var(--line);padding-top:.35rem}
+.alarm-controls,.alarm-audio-controls,.alarm-items li{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem}
+.alarm-controls label,.alarm-audio-controls label,.alarm-volume{display:inline-flex;align-items:center;gap:.25rem}
+.alarm-controls input{width:3.5rem;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:.35rem;padding:.18rem .3rem}
+.alarm-audio-controls{gap:.3rem .75rem}
+.alarm-volume{gap:.35rem}
+#alarm-volume{width:7rem;margin:0;accent-color:#a6ddff}
+#alarm-volume-value{min-width:3ch;text-align:end;font-variant-numeric:tabular-nums}
+.alarm-items{margin:.15rem 0;padding:0;list-style:none}
+.alarm-items li{justify-content:space-between;padding:.2rem 0;border-bottom:1px solid var(--line)}
+.alarm-notice{color:#a6ddff;overflow-wrap:anywhere;font-size:.875rem;margin-bottom:.35rem}
+.alarm-day{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .4rem;padding:.18rem .45rem;margin-top:.45rem;background:var(--panel);border-radius:.35rem}
+.alarm-day h3{margin:0;padding:0;background:none}
+.alarm-day-check{display:grid;place-items:center;width:1.5rem;min-height:1.5rem;cursor:pointer}
+.alarm-day-check input{margin:0;accent-color:#a6ddff}
+.alarm-day button{font-size:.8rem;padding:.1rem .3rem}
+.alarm-controls button:disabled{opacity:.55;cursor:default}
+.next{display:grid;grid-template-columns:4.7rem minmax(0,1fr);gap:.3rem;padding:.22rem 0;border-top:1px solid var(--line);font-size:.9rem}
+.next time{display:block}
+time{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;min-width:1.75rem;text-align:center;color:#10151b;background:var(--tone,#aab4c1);font-size:.85rem;font-weight:750;padding:0 .3rem;border-radius:.25rem;width:max-content}
+.s{--tone:#5de5f2}.a{--tone:#5de3a5}.b{--tone:#f4dd77}.c{--tone:#ffb066}.d{--tone:#f58a63}.sp{--tone:#bda0ff}
+#status{margin:0 0 .45rem;font-size:.9rem}
+footer{padding-block:16px;font-size:.875rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #a6ddff;outline-offset:3px}
+@media(max-width:720px){
+  .layout{grid-template-columns:1fr;gap:8px}
+  aside{grid-row:1}
+  .entry{grid-template-columns:3.1rem minmax(0,1fr) auto 1.5rem;grid-template-areas:"time node tier alarm" ". details . .";row-gap:0}
+  .entry-details,.entry-separator{display:inline}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 data-text="title">Warframe Arbitration Schedule</h1>
+<select id="language" aria-label="Language" data-label="language"><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select>
+</header>
+<section class="settings" aria-label="Display settings" data-label="settings">
+<div class="settings-bar">
+<div class="controls">
+<label><span data-text="dateRange">Date range</span> <select id="days"><option value="1" data-text="days1">1 day</option><option value="7" data-text="days7">7 days</option><option value="14" data-text="days14">14 days</option><option value="30" selected data-text="days30">30 days</option></select></label>
+<label><span data-text="timeZone">Time zone</span> <select id="zone"><option value="local" data-text="localTime">Local time</option><option value="UTC">UTC</option></select></label>
+<span id="count" role="status" hidden></span>
+</div>
+<button id="filters-toggle" class="disclosure" type="button" aria-expanded="false" aria-controls="filters-pane"><span class="disclosure-icon" aria-hidden="true"></span><span data-text="filtersToggle">Filters</span><span class="selection-state" id="filters-active" data-text="active" hidden> · Active</span></button>
+</div>
+<div id="filters-pane" class="tool-panel" hidden>
+<div class="tier-controls" role="group" aria-labelledby="tier-label"><span id="tier-label" data-text="tier">Tier</span><div class="filters" id="tiers"></div></div>
+<div class="filter-panels">
+<details class="mission-settings"><summary data-text="missionFilter">Filter by mission type</summary><div class="filters" id="missions"></div></details>
+<details class="hours-settings" id="hours-settings">
+<summary><span data-text="hoursFilter">Filter by day &amp; time</span><span class="muted" id="hours-active" data-text="active" hidden> · Active</span></summary>
+<div class="hours-panel">
+<div class="hours-rows" id="hours-groups" role="group" aria-label="Hours by day group" data-label="hoursGroups"></div>
+<div class="hours-actions">
+<details><summary data-text="customizeWeekdays">Customize Monday–Friday</summary><div class="hours-rows" id="hours-weekdays" role="group" aria-label="Hours by weekday" data-label="hoursWeekdays"></div></details>
+<button type="button" id="hours-reset" data-text="reset">Reset</button>
+</div>
+<p class="muted hours-help" data-text="overnight">Overnight ranges continue into the next day.</p>
+</div>
+</details>
+</div>
+</div>
+</section>
+<p id="status" role="status" data-text="loading">Loading schedule…</p>
+<button id="retry" data-text="retry" hidden>Retry</button>
+<div class="layout" id="content" hidden>
+<section>
+<div class="schedule-toolbar">
+<h2 data-text="schedule">Schedule</h2>
+<button id="alarm-count" class="disclosure" type="button" aria-expanded="false" aria-controls="alarm-pane"><span class="disclosure-icon" aria-hidden="true"></span><span data-text="alarm">Alarm</span> <span id="alarm-meta" class="muted alarm-meta">5 min before · 0 pending</span> <span id="alarm-sound-state" class="selection-state" hidden></span></button>
+</div>
+<div id="alarm-pane" class="alarm-panel tool-panel" role="group" data-label="alarms" aria-label="Mission alarms" hidden>
+<div class="alarm-controls">
+<label><input id="alarm-minutes" type="number" min="0" max="60" step="1" value="5" data-label="alarmLead" aria-label="Minutes before the mission"> <span data-text="alarmUnit">min before</span></label>
+<button id="alarm-sound" type="button" data-text="alarmEnable">Enable alarm sound</button>
+<button id="alarm-test" type="button" data-text="alarmTest" hidden>Play test sound</button>
+</div>
+<div class="alarm-audio-controls">
+<label><span data-text="alarmToneLabel">Sound</span> <select id="alarm-tone">
+<option value="chime" data-text="alarmChime">Chime</option>
+<option value="beep" data-text="alarmBeep">High beep</option>
+<option value="bell" data-text="alarmBell">Low bell</option>
+</select></label>
+<div class="alarm-volume"><label><span data-text="alarmVolume">Volume</span> <input id="alarm-volume" type="range" min="0" max="100" step="1" value="60"></label><span id="alarm-volume-value" class="muted">60%</span></div>
+</div>
+<p id="alarm-help" class="muted" role="status" data-text="alarmHelp">Keep this tab open for alarms.</p>
+<div class="alarm-reservations">
+<div class="alarm-controls"><strong data-text="alarmPending">Alarms</strong><button id="alarm-clear" type="button" data-text="alarmClear" disabled>Clear all checks</button></div>
+<ul id="alarm-items" class="alarm-items"></ul>
+<p id="alarm-empty" class="muted" data-text="alarmEmpty">No checked missions.</p>
+</div>
+</div>
+<p id="alarm-notice" class="alarm-notice" role="status" hidden></p>
+<div id="schedule"></div>
+</section>
+<aside><details class="next-panel" id="next-panel" open><summary data-text="next">Next occurrence</summary><div id="next"></div></details></aside>
+</div>
+</main>
+<footer><span data-text="unofficial">Unofficial Warframe fan tool</span> · <span data-text="scheduleSource">Schedule data from</span> <a href="https://browse.wf/about">browse.wf</a> · <span data-text="nodeSource">Node data from</span> <a href="https://github.com/calamity-inc/warframe-public-export-plus">Warframe Public Export Plus</a></footer>
+<script>
+"use strict";
+const tierNames = {S:"S",A:"A",B:"B",C:"C",D:"D",SP:"SP",F:"Unranked"};
+const groups = {
+  S:"Tyana Pass|Alator|Callisto|Cytherean|Xini|Munio",
+  A:"Sinai|Seimeni|Casta|Cinxia",
+  B:"Spear|Kadesh|Akkad|Kala-Azar|Coba|Lith|Sechura|Larzac|Belenus|Taranis|Hyf|Oestrus",
+  C:"Hydron|Helene|Ose|Mithra|Paimon|Tessera|Odin|Io|Stephano|Gulliver|Romula|Proteus|Outer Terminus",
+  D:"Umbriel|Cerberus|Gaia|Stöfler|Lares",
+  SP:"Terrorem|Ani|Mot|Kappa|Ur|Laomedeia|Apollo|Ganymede"
+};
+const missionNames = {
+  MT_SURVIVAL:"Survival",MT_DEFENSE:"Defense",MT_TERRITORY:"Interception",MT_EXCAVATE:"Excavation",
+  MT_PURIFY:"Infested Salvage",MT_EVACUATION:"Defection",MT_ARTIFACT:"Disruption",MT_CORRUPTION:"Void Flood",
+  MT_VOID_CASCADE:"Void Cascade",MT_ARMAGEDDON:"Void Armageddon",MT_ALCHEMY:"Alchemy",
+  MT_MIRROR_DEFENSE:"Mirror Defense"
+};
+const labels = {
+  title:["Warframe Arbitration Schedule","Warframe 仲裁スケジュール"],
+  language:["Language","表示言語"],
+  settings:["Display settings","表示設定"],
+  dateRange:["Date range","表示期間"],
+  days1:["1 day","1日"], days7:["7 days","7日"], days14:["14 days","14日"], days30:["30 days","30日"],
+  timeZone:["Time zone","タイムゾーン"], localTime:["Local time","現地時刻"],
+  tier:["Tier","ティア"],
+  filtersToggle:["Filters","絞り込み"],
+  missionFilter:["Filter by mission type","ミッション種別で絞り込む"],
+  hoursFilter:["Filter by day & time","曜日・時間帯で絞り込む"],
+  active:[" · Active"," · 適用中"],
+  hoursGroups:["Hours by day group","平日・土日の時間帯設定"],
+  hoursWeekdays:["Hours by weekday","平日の曜日別時間帯設定"],
+  customizeWeekdays:["Customize Monday–Friday","月〜金を個別に設定"],
+  reset:["Reset","リセット"],
+  overnight:["Overnight ranges continue into the next day.","終了時刻が開始時刻より早い場合は、翌日まで含みます。"],
+  wd:["Weekdays","平日"], Sat:["Saturday","土曜日"], Sun:["Sunday","日曜日"],
+  Mon:["Monday","月曜日"], Tue:["Tuesday","火曜日"], Wed:["Wednesday","水曜日"],
+  Thu:["Thursday","木曜日"], Fri:["Friday","金曜日"],
+  all:["All day","終日"], range:["Time range","時間帯を指定"], off:["Off","非表示"],
+  inherit:["Use weekday hours","平日の設定を使う"],
+  startHour:["Start hour","開始時刻"], endHour:["End hour","終了時刻"],
+  missingHours:["Choose a start and end hour.","開始と終了の時刻を選んでください。"],
+  sameHours:["Choose different start and end hours.","開始と終了には異なる時刻を選んでください。"],
+  schedule:["Schedule","予定表"], next:["Next occurrence","次回の出現"],
+  alarms:["Mission alarms","ミッションアラーム"], alarm:["Alarm","アラーム"],
+  alarmLead:["Minutes before the mission","ミッション開始の何分前に鳴らすか"],
+  alarmUnit:["min before","分前"],
+  alarmEnable:["Enable alarm sound","アラーム音を有効にする"],
+  alarmDisable:["Turn off alarm sound","アラーム音をオフ"],
+  alarmTest:["Play test sound","テスト音を鳴らす"],
+  alarmSoundOn:["Sound on","音オン"], alarmSoundError:["Sound unavailable","音声エラー"],
+  alarmSoundMuted:["Volume 0%","音量0%"],
+  alarmToneLabel:["Sound","音色"], alarmVolume:["Volume","音量"],
+  alarmChime:["Chime","チャイム"], alarmBeep:["High beep","高音ビープ"], alarmBell:["Low bell","低音ベル"],
+  alarmClear:["Clear all checks","すべてのチェックを解除"],
+  alarmDayClear:["Clear this day","この日を解除"],
+  alarmHelp:["Keep this tab open for alarms.","アラームを鳴らすには、このタブを開いたままにしてください。"],
+  alarmAudioError:["Could not play the alarm sound. Check the browser’s audio settings and try again.","アラーム音を再生できません。ブラウザの音声設定を確認して再試行してください。"],
+  alarmPending:["Alarms","アラーム予約"], alarmEmpty:["No checked missions.","チェックしたミッションはありません。"],
+  alarmFired:["Played","通知済み"], alarmRemove:["Remove","解除"],
+  alarmNotice:["Mission alarm","ミッションアラーム"],
+  alarmUnavailable:["This mission has already started.","このミッションはすでに始まっています。"],
+  loading:["Loading schedule…","予定表を読み込み中…"],
+  loadError:["Could not load the schedule. Try again in a moment.","予定表を読み込めませんでした。しばらくしてから再試行してください。"],
+  retry:["Retry","再試行"],
+  noMatches:["No missions match these filters in the selected date range.","選択した期間に条件に合うミッションはありません。"],
+  noneScheduled:["None scheduled","予定なし"],
+  noUpcoming:["The data source has no upcoming missions.","配信データに今後のミッション予定がありません。"],
+  unofficial:["Unofficial Warframe fan tool","Warframe 非公式ファンツール"],
+  scheduleSource:["Schedule data from","予定データ"],
+  nodeSource:["Node data from","ノード情報"]
+};
+const japaneseRegions = {
+  Ceres:"ケレス", Deimos:"ダイモス", Earth:"地球", Eris:"エリス", Europa:"エウロパ",
+  Jupiter:"木星", Lua:"ルア", Mars:"火星", Mercury:"水星", Neptune:"海王星",
+  Phobos:"フォボス", Pluto:"冥王星", Saturn:"土星", Sedna:"セドナ", Uranus:"天王星",
+  Venus:"金星", "Unknown location":"不明な地域"
+};
+const japaneseMissions = {
+  alchemy:"錬金術", "void armageddon":"アルマゲドン", disruption:"分裂", "void flood":"フラッド",
+  defense:"防衛", "mirror defense":"ミラー防衛", defection:"脱出", excavation:"発掘",
+  "infested salvage":"感染回収", "conjunction survival":"結合耐久", survival:"耐久",
+  interception:"傍受", "void cascade":"カスケード", "unknown mission type":"不明なミッション種別"
+};
+const get = (id) => document.getElementById(id);
+const normalize = (name) => name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g,"");
+const tierForName = new Map(Object.entries(groups).flatMap(([tier,names]) =>
+  names.split("|").map((name) => [normalize(name),tier])));
+const mapPages = [
+  "akkad+kala-azar",
+  "alator+kadesh+spear",
+  "berehynia",
+  "callisto+sinai+io",
+  "casta+seimeni+cinxia",
+  "coba+lith",
+  "cytherean+xini+gulliver+romula+proteus",
+  "gaia",
+  "hydron+helene+odin",
+  "hyf",
+  "mithra+taranis+belenus",
+  "ose+paimon+larzac",
+  "rhea+lares+sangeru",
+  "sechura+tessera+outer_terminus+cerberus",
+  "stofler",
+  "umbriel+stephano"
+];
+const mapPageForNode = new Map(mapPages.flatMap((page) =>
+  page.split("+").map((name) => [normalize(name),page])));
+const settingsKey = "arby-schedule.display-settings";
+const params = new URLSearchParams(location.hash.slice(1));
+let savedSettings = new URLSearchParams();
+try {
+  savedSettings = new URLSearchParams(localStorage.getItem(settingsKey));
+} catch {
+  // The browser may block storage.
+}
+const preference = (key) => params.get(key) ?? savedSettings.get(key);
+const languageChoices = ["en","ja"];
+const browserLanguage = (navigator.languages?.[0] || navigator.language || "en").toLowerCase().split("-")[0];
+let language = [params.get("lang"),savedSettings.get("lang"),browserLanguage]
+  .find((candidate) => languageChoices.includes(candidate)) ?? "en";
+const excluded = new Set((preference("exclude") ?? "").split(".").filter(Boolean));
+const settings = get("days");
+const weekdays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const hourGroups = ["wd","Sat","Sun"];
+const hourOverrides = weekdays.slice(0,5);
+const hourKeys = new Set([...hourGroups,...hourOverrides]);
+const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const hourOptions = Array.from({length:24},(_,hour) => String(hour).padStart(2,"0"));
+const hourRules = new Map();
+for (const item of (preference("hours") ?? "").split(",")) {
+  const [key,rule,extra] = item.split("=");
+  if (extra !== undefined || !hourKeys.has(key)) continue;
+  const hours = readHourRule(rule);
+  if (hours !== undefined) hourRules.set(key,hours);
+}
+const savedDays = preference("days");
+const savedZone = preference("tz");
+if (["1","7","14","30"].includes(savedDays)) settings.value = savedDays;
+if (["local","UTC"].includes(savedZone)) get("zone").value = savedZone;
+let entries = [];
+const alarmStorageKey = "arby-schedule.alarms";
+const minuteMs = 60000;
+const alarmSounds = {
+  chime:{type:"sine",notes:[[0,660,.22],[.26,830,.22],[.52,990,.36]]},
+  beep:{type:"triangle",notes:[[0,1100,.16],[.21,1100,.16],[.49,1350,.22],[.79,1350,.22]]},
+  bell:{type:"triangle",notes:[[0,440,.48],[.57,330,.53]]}
+};
+let alarmStorageAvailable = true;
+let alarmState = readAlarmState() ?? defaultAlarmState();
+let alarmTimer;
+let alarmAudio;
+let alarmSoundEnabled = false;
+let alarmSoundRequested = false;
+let alarmSoundVersion = 0;
+const activeAlarmTones = new Set();
+let alarmDays = [];
+let lastAlarms = [];
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function text(key) {
+  return labels[key][language === "ja" ? 1 : 0];
+}
+function setText(node,key) {
+  node.dataset.text = key;
+  node.textContent = text(key);
+}
+function translateLabels(root) {
+  for (const node of root.querySelectorAll("[data-text]")) node.textContent = text(node.dataset.text);
+  for (const node of root.querySelectorAll("[data-label]")) node.setAttribute("aria-label",text(node.dataset.label));
+  for (const node of root.querySelectorAll("[data-hour-day]")) {
+    const day = text(node.dataset.hourDay);
+    const edge = text(node.dataset.hourEdge);
+    node.setAttribute("aria-label",language === "ja" ? day+"の"+edge : day+" "+edge.toLowerCase());
+  }
+}
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.title = text("title");
+  get("language").value = language;
+  translateLabels(document);
+  if (entries.length) showMissionFilters();
+}
+function translatedRegion(name) {
+  return language === "ja" && Object.hasOwn(japaneseRegions,name) ? japaneseRegions[name] : name;
+}
+function translatedMission(name) {
+  const key = name.toLowerCase();
+  return language === "ja" && Object.hasOwn(japaneseMissions,key) ? japaneseMissions[key] : name;
+}
+function alarmId(at,id) {
+  return at+":"+id;
+}
+function validAlarmMinutes(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 60;
+}
+function defaultAlarmState() {
+  return {minutes:5,volume:60,sound:"chime",items:new Map()};
+}
+function validAlarmVolume(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
+}
+function readAlarmState() {
+  if (!alarmStorageAvailable) return null;
+  let raw;
+  try {
+    raw = localStorage.getItem(alarmStorageKey);
+  } catch {
+    alarmStorageAvailable = false;
+    return null;
+  }
+  const state = defaultAlarmState();
+  if (!raw) return state;
+  let saved;
+  try {
+    saved = JSON.parse(raw);
+  } catch {
+    return state;
+  }
+  if (validAlarmMinutes(saved?.minutes)) state.minutes = saved.minutes;
+  if (validAlarmVolume(saved?.volume)) state.volume = saved.volume;
+  if (typeof saved?.sound === "string" && Object.hasOwn(alarmSounds,saved.sound)) state.sound = saved.sound;
+  if (Array.isArray(saved?.items)) {
+    for (const item of saved.items) {
+      if (item && Number.isSafeInteger(item.at) && item.at > 0 && item.at <= 8640000000000000 &&
+          typeof item.id === "string" && typeof item.name === "string" && (item.selected === true || item.fired === true)) {
+        state.items.set(alarmId(item.at,item.id),item);
+      }
+    }
+  }
+  return state;
+}
+function saveAlarmState() {
+  if (!alarmStorageAvailable) return;
+  try {
+    localStorage.setItem(alarmStorageKey,JSON.stringify({...alarmState,items:[...alarmState.items.values()]}));
+  } catch {
+    alarmStorageAvailable = false;
+  }
+}
+function changeAlarms(change) {
+  const apply = () => {
+    alarmState = readAlarmState() ?? alarmState;
+    const now = Date.now();
+    let changed = change?.(now) ?? false;
+    for (const [key,item] of alarmState.items) {
+      if (now >= item.at + minuteMs) {
+        alarmState.items.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) saveAlarmState();
+    renderAlarmControls();
+    scheduleAlarmCheck();
+  };
+  // Serialize updates and playback across same-origin tabs when Web Locks are available.
+  if (navigator.locks && alarmStorageAvailable) return navigator.locks.request(alarmStorageKey,apply);
+  apply();
+}
+function alarmHasTime(at,now) {
+  return now < at + (alarmState.minutes === 0 ? minuteMs : 0);
+}
+function alarmTimeFormat() {
+  return new Intl.DateTimeFormat(language === "ja" ? "ja-JP" : "en-GB",{
+    month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",
+    timeZone:get("zone").value === "UTC" ? "UTC" : undefined
+  });
+}
+function alarmRowDescription(name,when) {
+  return language === "ja" ? when+" "+name+" のアラーム" : "Alarm for "+name+" on "+when;
+}
+function selectAlarms(rows,selected,availableOnly = false) {
+  return changeAlarms((now) => {
+    let changed = false;
+    for (const row of rows) {
+      const available = alarmHasTime(row.at,now);
+      if (!available && (availableOnly || selected)) continue;
+      const key = alarmId(row.at,row.id);
+      const current = alarmState.items.get(key);
+      if (selected && !current?.selected) {
+        alarmState.items.set(key,{at:row.at,id:row.id,name:row.name,selected:true,fired:current?.fired === true});
+      } else if (!selected && current?.selected) {
+        if (current.fired) current.selected = false;
+        else alarmState.items.delete(key);
+      } else {
+        continue;
+      }
+      changed = true;
+    }
+    return changed;
+  });
+}
+function clearAllAlarmChecks() {
+  const now = Date.now();
+  const selected = [...alarmState.items.values()].filter((item) => item.selected && alarmHasTime(item.at,now));
+  if (!selected.length) return;
+  const message = language === "ja"
+    ? "表示されていない予約も含め、"+selected.length+"件のチェックを解除しますか？"
+    : "Clear "+selected.length+" checked "+(selected.length === 1 ? "mission" : "missions")+", including hidden reservations?";
+  if (window.confirm(message)) selectAlarms(selected,false);
+}
+function alarmDayHeader(date,rows) {
+  const header = element("div","","alarm-day");
+  const label = element("label","","alarm-day-check");
+  const checkbox = element("input");
+  checkbox.type = "checkbox";
+  const description = language === "ja" ? date+"の表示中のミッションのチェックを一括切り替え"
+    : "Toggle alarm checks for visible missions on "+date;
+  checkbox.setAttribute("aria-label",description);
+  label.title = description;
+  checkbox.addEventListener("change",() => selectAlarms(rows,checkbox.checked,true));
+  label.append(checkbox);
+
+  const clear = element("button",text("alarmDayClear"));
+  clear.type = "button";
+  clear.setAttribute("aria-label",language === "ja" ? date+"の表示中のミッションのチェックを解除"
+    : "Clear checks for visible missions on "+date);
+  clear.addEventListener("click",() => {
+    checkbox.focus();
+    selectAlarms(rows,false,true);
+  });
+  alarmDays.push({rows,checkbox,clear});
+  header.append(element("h3",date),label,clear);
+  return header;
+}
+function alarmCheckbox(row,when) {
+  const label = element("label","","entry-alarm");
+  const input = element("input");
+  input.type = "checkbox";
+  input.dataset.alarmId = alarmId(row.at,row.id);
+  input.dataset.alarmAt = row.at;
+  input.setAttribute("aria-label",alarmRowDescription(row.name,when));
+  input.addEventListener("change",() => selectAlarms([row],input.checked));
+  label.append(input);
+  return label;
+}
+function renderAlarmControls() {
+  const now = Date.now();
+  const selected = [...alarmState.items.values()]
+    .filter((item) => item.selected && alarmHasTime(item.at,now))
+    .sort((a,b) => a.at-b.at);
+  const pending = selected.filter((item) => !item.fired).length;
+  const minutes = get("alarm-minutes");
+  if (minutes !== document.activeElement) minutes.value = alarmState.minutes;
+  get("alarm-tone").value = alarmState.sound;
+  const volume = get("alarm-volume");
+  if (volume !== document.activeElement) volume.value = alarmState.volume;
+  get("alarm-volume-value").textContent = volume.value+"%";
+  showAlarmSoundState();
+  const lead = alarmState.minutes+(language === "ja" ? "分前" : " min before");
+  const count = pending+(language === "ja" ? "件" : " pending");
+  get("alarm-meta").textContent = lead+" · "+count;
+  get("alarm-empty").hidden = selected.length > 0;
+  get("alarm-clear").disabled = selected.length === 0;
+  const stamp = alarmTimeFormat();
+  const list = get("alarm-items");
+  const focusedAlarm = list.contains(document.activeElement) ? document.activeElement.dataset.removeAlarm : undefined;
+  let focusTarget;
+  const rows = selected.map((item) => {
+    const li = element("li");
+    const when = stamp.format(item.at);
+    li.append(element("span",when+" · "+item.name+(item.fired ? " · "+text("alarmFired") : "")));
+    const remove = element("button",text("alarmRemove"));
+    remove.type = "button";
+    remove.dataset.removeAlarm = alarmId(item.at,item.id);
+    if (focusedAlarm === remove.dataset.removeAlarm) focusTarget = remove;
+    remove.setAttribute("aria-label",text("alarmRemove")+" · "+alarmRowDescription(item.name,when));
+    remove.addEventListener("click",() => selectAlarms([item],false));
+    li.append(remove);
+    return li;
+  });
+  list.replaceChildren(...rows);
+  if (focusedAlarm) (focusTarget ?? get("alarm-count")).focus();
+  for (const input of get("schedule").querySelectorAll("[data-alarm-id]")) {
+    const available = alarmHasTime(Number(input.dataset.alarmAt),now);
+    input.checked = available && alarmState.items.get(input.dataset.alarmId)?.selected === true;
+    input.disabled = !available;
+    if (available) input.parentElement.removeAttribute("title");
+    else input.parentElement.title = text("alarmUnavailable");
+  }
+  for (const {rows,checkbox,clear} of alarmDays) {
+    const available = rows.filter((row) => alarmHasTime(row.at,now));
+    const checked = available.filter((row) => alarmState.items.get(alarmId(row.at,row.id))?.selected).length;
+    checkbox.disabled = available.length === 0;
+    checkbox.checked = checked > 0 && checked === available.length;
+    checkbox.indeterminate = checked > 0 && checked < available.length;
+    clear.hidden = !checkbox.indeterminate;
+  }
+  const notice = get("alarm-notice");
+  notice.hidden = lastAlarms.length === 0;
+  if (lastAlarms.length) notice.textContent = text("alarmNotice")+" · "+
+    lastAlarms.map((item) => stamp.format(item.at)+" "+item.name).join(" / ");
+}
+function playAlarmTone({sound,volume:percent} = alarmState) {
+  if (percent === 0) return;
+  const {type,notes} = alarmSounds[sound];
+  const level = .28*percent/100;
+  const now = alarmAudio.currentTime;
+  for (const [delay,frequency,duration] of notes) {
+    const tone = alarmAudio.createOscillator();
+    const volume = alarmAudio.createGain();
+    const start = now+delay;
+    tone.type = type;
+    tone.frequency.value = frequency;
+    volume.gain.setValueAtTime(0,start);
+    volume.gain.linearRampToValueAtTime(level,start+.03);
+    volume.gain.linearRampToValueAtTime(0,start+duration);
+    tone.connect(volume).connect(alarmAudio.destination);
+    tone.addEventListener("ended",() => activeAlarmTones.delete(tone),{once:true});
+    tone.start(start);
+    activeAlarmTones.add(tone);
+    tone.stop(start+duration+.02);
+  }
+}
+function showAlarmSoundState() {
+  const status = get("alarm-sound-state");
+  const failed = get("alarm-help").dataset.text === "alarmAudioError";
+  status.hidden = !alarmSoundEnabled && !failed;
+  if (status.hidden) return;
+  const label = alarmState.volume === 0 ? "alarmSoundMuted" : "alarmSoundOn";
+  setText(status,failed ? "alarmSoundError" : label);
+}
+function disableAlarmSound(message = "alarmHelp") {
+  alarmSoundVersion++;
+  alarmSoundRequested = false;
+  alarmSoundEnabled = false;
+  clearTimeout(alarmTimer);
+  for (const tone of activeAlarmTones) tone.stop();
+  activeAlarmTones.clear();
+  setText(get("alarm-sound"),"alarmEnable");
+  setText(get("alarm-help"),message);
+  get("alarm-test").hidden = true;
+  showAlarmSoundState();
+}
+function alarmAudioFailed() {
+  disableAlarmSound("alarmAudioError");
+}
+async function playAlarmTest(version) {
+  const sound = get("alarm-tone").value;
+  const volume = get("alarm-volume").valueAsNumber;
+  try {
+    alarmAudio ??= new AudioContext();
+    await alarmAudio.resume();
+    if (version !== alarmSoundVersion) return;
+    if (alarmAudio.state !== "running") throw new Error("Audio is unavailable");
+    playAlarmTone({sound,volume});
+    alarmSoundEnabled = true;
+    get("alarm-test").hidden = false;
+    setText(get("alarm-help"),"alarmHelp");
+    showAlarmSoundState();
+    scheduleAlarmCheck();
+  } catch {
+    if (version === alarmSoundVersion) alarmAudioFailed();
+  }
+}
+function toggleAlarmSound() {
+  if (alarmSoundRequested) {
+    disableAlarmSound();
+    return;
+  }
+  alarmSoundRequested = true;
+  setText(get("alarm-sound"),"alarmDisable");
+  playAlarmTest(++alarmSoundVersion);
+}
+function scheduleAlarmCheck() {
+  clearTimeout(alarmTimer);
+  if (!alarmSoundEnabled) return;
+  const now = Date.now();
+  let next = Infinity;
+  for (const item of alarmState.items.values()) {
+    if (item.selected && !item.fired && alarmHasTime(item.at,now)) {
+      next = Math.min(next,item.at-alarmState.minutes*minuteMs);
+    }
+  }
+  if (Number.isFinite(next)) alarmTimer = setTimeout(checkAlarms,Math.max(0,Math.min(next-now,2147483647)));
+}
+function checkAlarms() {
+  return changeAlarms((now) => {
+    if (!alarmSoundEnabled) return false;
+    const due = [...alarmState.items.values()].filter((item) => item.selected && !item.fired &&
+      alarmHasTime(item.at,now) && now >= item.at-alarmState.minutes*minuteMs);
+    if (!due.length) return false;
+    if (alarmAudio.state !== "running") {
+      alarmAudioFailed();
+      return false;
+    }
+    try {
+      playAlarmTone();
+    } catch {
+      alarmAudioFailed();
+      return false;
+    }
+    for (const item of due) item.fired = true;
+    lastAlarms = due;
+    return true;
+  });
+}
+function readHourRule(rule) {
+  if (rule === "all" || rule === "off") return rule;
+  const [start,end,extra] = (rule ?? "").split("-");
+  if (extra !== undefined || !timePattern.test(start) || !timePattern.test(end) || start === end) return;
+
+  // Older links and saved preferences could specify minutes.
+  const startHour = start.slice(0,2);
+  const endHour = end.slice(0,2);
+  if (startHour === endHour) return start < end ? "off" : "all";
+  return startHour+":00-"+endHour+":00";
+}
+function effectiveHours() {
+  return weekdays.map((day,index) => hourRules.get(day) ??
+    hourRules.get(index < 5 ? "wd" : day) ?? "all");
+}
+function hoursMatcher(timeZone, rules) {
+  const ranges = rules.map((rule) => rule.split("-"));
+  const clock = new Intl.DateTimeFormat("en-GB",{
+    weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone
+  });
+  return (at) => {
+    const parts = Object.fromEntries(clock.formatToParts(at).map(({type,value}) => [type,value]));
+    const day = weekdays.indexOf(parts.weekday);
+    const time = parts.hour+":"+parts.minute;
+    const [start,end] = ranges[day];
+    if (start === "all" || (end && time >= start && (start > end || time < end))) return true;
+    const [previousStart,previousEnd] = ranges[(day+6)%7];
+    return previousEnd !== undefined && previousStart > previousEnd && time < previousEnd;
+  };
+}
+function addHourControls(parent, key, canInherit) {
+  const row = element("div","","hours-row");
+  const label = element("label","","hours-day");
+  setText(label,key);
+  const controls = element("div","","hours-controls");
+  const mode = element("select");
+  mode.id = "hours-"+key;
+  label.htmlFor = mode.id;
+  const modes = ["all","range","off"];
+  if (canInherit) modes.unshift("inherit");
+  for (const value of modes) {
+    const option = new Option("",value);
+    setText(option,value);
+    mode.add(option);
+  }
+
+  const range = element("div","","hours-range");
+  const start = element("select");
+  const end = element("select");
+  const hint = element("p","","hours-error");
+  hint.id = mode.id+"-hint";
+  hint.setAttribute("aria-live","polite");
+  for (const [select,edge] of [[start,"startHour"],[end,"endHour"]]) {
+    const placeholder = new Option("","");
+    setText(placeholder,edge);
+    select.add(placeholder);
+    for (const hour of hourOptions) select.add(new Option(hour,hour+":00"));
+    select.dataset.hourDay = key;
+    select.dataset.hourEdge = edge;
+    select.setAttribute("aria-describedby",hint.id);
+  }
+  range.append(start,"–",end);
+  controls.append(mode,range,hint);
+  row.append(label,controls);
+  get(parent).append(row);
+
+  const defaultMode = canInherit ? "inherit" : "all";
+  const rule = hourRules.get(key) ?? defaultMode;
+  if (rule.includes("-")) {
+    mode.value = "range";
+    [start.value,end.value] = rule.split("-");
+  } else {
+    mode.value = rule;
+  }
+  range.hidden = mode.value !== "range";
+  hint.hidden = true;
+
+  function changeHours() {
+    range.hidden = mode.value !== "range";
+    let rule = mode.value;
+    let message = "";
+    if (rule === "range") {
+      if (!start.value || !end.value) message = "missingHours";
+      else if (start.value === end.value) message = "sameHours";
+      rule = start.value+"-"+end.value;
+    }
+    if (message) setText(hint,message);
+    hint.hidden = !message;
+    for (const input of [start,end]) input.setAttribute("aria-invalid",String(Boolean(message)));
+    if (message) return;
+
+    if (rule === defaultMode) hourRules.delete(key);
+    else hourRules.set(key,rule);
+    update();
+  }
+  for (const input of [mode,start,end]) input.addEventListener("change",changeHours);
+}
+function showHourControls() {
+  get("hours-groups").replaceChildren();
+  get("hours-weekdays").replaceChildren();
+  for (const key of hourGroups) addHourControls("hours-groups",key,false);
+  for (const key of hourOverrides) addHourControls("hours-weekdays",key,true);
+  translateLabels(get("hours-settings"));
+}
+function nodeLabel(row, className) {
+  const label = element("div",row.name,className);
+  if (row.mission !== "MT_DEFENSE" && row.mission !== "MT_TERRITORY") return label;
+  const page = mapPageForNode.get(normalize(row.name));
+  if (!page) return label;
+
+  const link = element("a",row.name);
+  link.href = "https://arbi.guide/3d_tilesets/" + page;
+  link.target = "_blank";
+  link.rel = "noopener";
+  label.replaceChildren(link);
+  return label;
+}
+function addFilter(parent, key, name) {
+  const label = element("label");
+  const input = element("input");
+  input.type = "checkbox";
+  input.checked = !excluded.has(key);
+  input.addEventListener("change", () => {
+    if (input.checked) excluded.delete(key);
+    else excluded.add(key);
+    update();
+  });
+  label.append(input, " ", name);
+  get(parent).append(label);
+}
+function showMissionFilters() {
+  const missions = new Map(entries.map((row) => [row.mission,missionNames[row.mission] || row.missionLabel]));
+  get("missions").replaceChildren();
+  for (const [key,name] of missions) addFilter("missions",key,translatedMission(name));
+}
+function badge(tier) {
+  return element("span",tierNames[tier],"badge "+tier.toLowerCase());
+}
+function showFilterState() {
+  const hoursActive = effectiveHours().some((rule) => rule !== "all");
+  get("hours-active").hidden = !hoursActive;
+  get("filters-active").hidden = !hoursActive && excluded.size === 0;
+}
+function update() {
+  showFilterState();
+  const hours = [...hourRules].map(([key,rule]) => key+"="+rule).join(",");
+  const hash = new URLSearchParams({days:settings.value,tz:get("zone").value,exclude:[...excluded].join("."),hours,lang:language});
+  try {
+    localStorage.setItem(settingsKey,hash.toString());
+  } catch {
+    // The URL still carries the settings when storage is unavailable.
+  }
+  history.replaceState(null,"","#"+hash);
+  if (entries.length) render();
+}
+function render() {
+  const now = Math.floor(Date.now()/3600000)*3600000;
+  const end = now + Number(settings.value)*86400000;
+  const timeZone = get("zone").value === "UTC" ? "UTC" : undefined;
+  const locale = language === "ja" ? "ja-JP" : "en-GB";
+  const day = new Intl.DateTimeFormat(locale,{month:"long",day:"numeric",weekday:"short",timeZone});
+  const clock = new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone});
+  const stamp = new Intl.DateTimeFormat(locale,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone});
+  const hours = effectiveHours();
+  const matchesHours = hours.every((rule) => rule === "all") ? null : hoursMatcher(timeZone,hours);
+  const future = entries.filter((row) => row.at >= now && !excluded.has(row.mission) &&
+    (!matchesHours || matchesHours(row.at)));
+  const visible = future.filter((row) => row.at < end && !excluded.has("tier-"+row.tier));
+  const list = document.createDocumentFragment();
+  alarmDays = [];
+  let previousDay = "";
+  let dayRows;
+  for (const row of visible) {
+    const date = day.format(row.at).replace("(","（").replace(")","）");
+    if (date !== previousDay) {
+      dayRows = [];
+      list.append(alarmDayHeader(date,dayRows));
+      previousDay = date;
+    }
+    dayRows.push(row);
+    const line = element("div","","entry");
+    const time = element("time",clock.format(row.at));
+    time.dateTime = new Date(row.at).toISOString();
+    const name = nodeLabel(row,"entry-name");
+    const details = element("small","","entry-details");
+    details.append(
+      element("span",translatedRegion(row.system),"entry-system"),
+      element("span"," · ","entry-separator"),
+      element("span",translatedMission(row.missionLabel),"entry-mission")
+    );
+    line.append(time,name,details,badge(row.tier),alarmCheckbox(row,stamp.format(row.at)));
+    list.append(line);
+  }
+  if (!visible.length) list.append(element("p",text("noMatches"),"muted"));
+  get("schedule").replaceChildren(list);
+  const firstByTier = new Map();
+  for (const row of future) {
+    if (!firstByTier.has(row.tier)) firstByTier.set(row.tier,row);
+  }
+  get("next").replaceChildren(...Object.keys(tierNames).map((tier) => {
+    const line = element("div","","next");
+    const match = firstByTier.get(tier);
+    const info = match ? nodeLabel(match) : element("div",text("noneScheduled"));
+    if (match) {
+      const time = element("time",stamp.format(match.at));
+      time.dateTime = new Date(match.at).toISOString();
+      info.append(time);
+    }
+    line.append(badge(tier),info);
+    return line;
+  }));
+  const count = language === "ja" ? visible.length+"件" : visible.length === 1 ? "1 mission" : visible.length+" missions";
+  const zone = timeZone || clock.resolvedOptions().timeZone || text("localTime");
+  const hasUpcoming = entries.at(-1).at >= now;
+  get("count").textContent = count+" · "+zone;
+  get("count").hidden = !hasUpcoming;
+  get("status").hidden = hasUpcoming;
+  if (!hasUpcoming) setText(get("status"),"noUpcoming");
+  renderAlarmControls();
+}
+async function fetchData(paths, read, validate) {
+  return Promise.any(paths.map(async (path) => {
+    const response = await fetch(path,{signal:AbortSignal.timeout(12000)});
+    if (!response.ok) throw new Error("HTTP "+response.status);
+    const data = await read(response);
+    if (!validate(data)) throw new Error("Unexpected format");
+    return data;
+  }));
+}
+function parseSchedule(text) {
+  return text.split(/\r?\n/).flatMap((line) => {
+    const match = /^(\d{10}),([A-Za-z0-9_]+)$/.exec(line.trim());
+    return match ? [{at:Number(match[1])*1000,id:match[2]}] : [];
+  }).sort((a,b) => a.at-b.at);
+}
+const upstream = "https://browse.wf/";
+const raw = "https://raw.githubusercontent.com/calamity-inc/";
+const cdn = "https://cdn.jsdelivr.net/gh/calamity-inc/";
+const exportPaths = (file) => [
+  upstream+"warframe-public-export-plus/"+file,
+  raw+"warframe-public-export-plus/senpai/"+file,
+  cdn+"warframe-public-export-plus@senpai/"+file
+];
+async function load() {
+  get("retry").hidden = true;
+  get("count").hidden = true;
+  get("status").hidden = false;
+  setText(get("status"),"loading");
+  try {
+    const [schedule,regions,dict] = await Promise.all([
+      fetchData([upstream+"arbys.txt",raw+"browse.wf/senpai/arbys.txt",cdn+"browse.wf@senpai/arbys.txt"],
+        async (response) => parseSchedule(await response.text()),(rows) => rows.length>0),
+      fetchData(exportPaths("ExportRegions.json"),(response) => response.json(),(data) => Boolean(data?.SolNode1)),
+      fetchData(exportPaths("dict.en.json"),(response) => response.json(),
+        (data) => typeof data?.["/Lotus/Language/Locations/Akkad"] === "string")
+    ]);
+    if (!schedule.some((row) => regions[row.id])) throw new Error("No matching nodes");
+    entries = schedule.map(({at,id}) => {
+      const node = regions[id] || {};
+      const name = dict[node.name] || node.name || id;
+      return {at,id,name,system:dict[node.systemName] || node.systemName || "Unknown location",
+        mission:node.missionType || "other",
+        missionLabel:dict[node.missionName] || missionNames[node.missionType] || "Unknown mission type",
+        tier:tierForName.get(normalize(name)) || "F"};
+    });
+    showMissionFilters();
+    get("content").hidden = false;
+    render();
+  } catch (error) {
+    setText(get("status"),"loadError");
+    get("retry").hidden = false;
+    console.error(error);
+  }
+}
+for (const [tier,name] of Object.entries(tierNames)) addFilter("tiers","tier-"+tier,name);
+showHourControls();
+applyLanguage();
+get("language").addEventListener("change",(event) => {
+  language = event.target.value;
+  applyLanguage();
+  update();
+});
+showFilterState();
+get("hours-reset").addEventListener("click",() => {
+  hourRules.clear();
+  showHourControls();
+  update();
+});
+get("days").addEventListener("change",update);
+get("zone").addEventListener("change",update);
+get("retry").addEventListener("click",load);
+for (const [buttonId,panelId] of [["filters-toggle","filters-pane"],["alarm-count","alarm-pane"]]) {
+  const button = get(buttonId);
+  const panel = get(panelId);
+  button.addEventListener("click",() => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute("aria-expanded",String(!panel.hidden));
+  });
+}
+get("alarm-sound").addEventListener("click",toggleAlarmSound);
+get("alarm-test").addEventListener("click",() => playAlarmTest(alarmSoundVersion));
+get("alarm-clear").addEventListener("click",clearAllAlarmChecks);
+get("alarm-tone").addEventListener("change",(event) => {
+  const sound = event.target.value;
+  if (!Object.hasOwn(alarmSounds,sound)) return;
+  changeAlarms(() => {
+    alarmState.sound = sound;
+    return true;
+  });
+});
+get("alarm-volume").addEventListener("input",(event) => {
+  get("alarm-volume-value").textContent = event.target.value+"%";
+});
+get("alarm-volume").addEventListener("change",(event) => {
+  const volume = event.target.valueAsNumber;
+  if (!validAlarmVolume(volume)) return;
+  changeAlarms(() => {
+    alarmState.volume = volume;
+    return true;
+  });
+});
+get("alarm-minutes").addEventListener("change",(event) => {
+  const input = event.target;
+  const minutes = input.valueAsNumber;
+  if (!validAlarmMinutes(minutes)) {
+    input.value = alarmState.minutes;
+    return;
+  }
+  changeAlarms(() => {
+    alarmState.minutes = minutes;
+    return true;
+  });
+});
+document.addEventListener("visibilitychange",() => { if (!document.hidden) checkAlarms(); });
+window.addEventListener("focus",checkAlarms);
+window.addEventListener("pageshow",checkAlarms);
+window.addEventListener("storage",(event) => {
+  if (event.key === alarmStorageKey || event.key === null) checkAlarms();
+});
+const compactViewport = matchMedia("(max-width:720px)");
+const nextPanel = get("next-panel");
+nextPanel.open = !compactViewport.matches;
+compactViewport.addEventListener("change", (event) => { nextPanel.open = !event.matches; });
+setInterval(() => { if (entries.length) render(); },60000);
+load();
+</script>
+</body>
+</html>
