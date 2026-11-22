@@ -201,7 +201,7 @@ const labels = {
   hoursWeekdays:["Hours by weekday","平日の曜日別時間帯設定"],
   customizeWeekdays:["Customize Monday–Friday","月〜金を個別に設定"],
   reset:["Reset","リセット"],
-  overnight:["Overnight ranges continue into the next day.","終了時刻が開始時刻より早い場合は、翌日まで含みます。"],
+  overnight:["The end hour is excluded. Choose 24 for midnight at the end of the day. An earlier end hour continues into the next day.","終了時刻は含みません。その日の最後まで表示するには「24」を選びます。終了が開始より早い場合は翌日まで続きます。"],
   wd:["Weekdays","平日"], Sat:["Saturday","土曜日"], Sun:["Sunday","日曜日"],
   Mon:["Monday","月曜日"], Tue:["Tuesday","火曜日"], Wed:["Wednesday","水曜日"],
   Thu:["Thursday","木曜日"], Fri:["Friday","金曜日"],
@@ -672,7 +672,7 @@ function checkAlarms() {
 function readHourRule(rule) {
   if (rule === "all" || rule === "off") return rule;
   const [start,end,extra] = (rule ?? "").split("-");
-  if (extra !== undefined || !timePattern.test(start) || !timePattern.test(end) || start === end) return;
+  if (extra !== undefined || !timePattern.test(start) || !(timePattern.test(end) || end === "24:00") || start === end) return;
 
   // Older links and saved preferences could specify minutes.
   const startHour = start.slice(0,2);
@@ -726,6 +726,7 @@ function addHourControls(parent, key, canInherit) {
     setText(placeholder,edge);
     select.add(placeholder);
     for (const hour of hourOptions) select.add(new Option(hour,hour+":00"));
+    if (select === end) select.add(new Option("24","24:00"));
     select.dataset.hourDay = key;
     select.dataset.hourEdge = edge;
     select.setAttribute("aria-describedby",hint.id);
